@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liquidity Radar — find liquidity before the market moves</title>
+<link rel="stylesheet" href="styles.css">
+<script>globalThis.__LIGHTVELA_RELEASE_ID__="__LIGHTVELA_RELEASE_ID__";</script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="logo">◎</span>
+    <div>
+      <h1>Liquidity Radar</h1>
+      <p class="tagline">Find liquidity before the market moves</p>
+    </div>
+  </div>
+  <div class="controls">
+    <label class="toggle"><input type="checkbox" id="autoRefresh" checked> Auto-scan <span id="nextScanIn"></span></label>
+    <button id="scanBtn" class="btn primary">Scan now</button>
+  </div>
+</header>
+<div class="attribution">Data by CoinGecko API · Solana onchain pools · <span id="lastScan"></span></div>
+
+<main>
+  <section id="alerts" class="card">
+    <div class="card-head">
+      <h2>Alerts</h2>
+      <span class="sub">Signals fired before moves become consensus</span>
+    </div>
+    <div id="alertList" class="alerts"><div class="empty">Run a scan to detect signals.</div></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Pool Watch</h2>
+      <span class="sub">Top Solana pools by 24h volume — <span id="poolCount"></span></span>
+    </div>
+    <div id="poolStatus" class="statusbar hidden"></div>
+    <div class="tablewrap">
+      <table id="poolTable">
+        <thead><tr>
+          <th>Pool</th><th class="r">Price</th><th class="r">Δ 5m</th><th class="r">Δ 1h</th><th class="r">Δ 24h</th>
+          <th class="r">Vol 24h</th><th class="r">Liquidity</th><th class="r">Liq Δ</th><th class="r">B/S 1h</th><th>Signal</th>
+        </tr></thead>
+        <tbody id="poolRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card hidden" id="drilldown">
+    <div class="card-head">
+      <h2 id="ddTitle">Pool detail</h2>
+      <button class="btn ghost" id="ddClose">Close</button>
+    </div>
+    <div id="ddStats" class="ddstats"></div>
+    <div class="charts">
+      <div>
+        <h3>Hourly volume (48h) — CoinGecko pool OHLCV</h3>
+        <canvas id="volChart" width="760" height="180"></canvas>
+        <h3>Price (48h)</h3>
+        <canvas id="priceChart" width="760" height="160"></canvas>
+      </div>
+      <div>
+        <h3>Recent trades — CoinGecko pool trades</h3>
+        <div id="tradeList" class="trades"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>Built for the Long Tail hackathon (Trading track) · All market data by <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a> · Not financial advice.</footer>
+<script src="app.js?v=4"></script>
+</body>
+</html>
