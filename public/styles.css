@@ -13,6 +13,18 @@ h1 { font-size: 20px; letter-spacing: .3px; }
 .toggle { color: var(--muted); font-size: 12px; display: flex; gap: 6px; align-items: center; }
 .btn { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: 13px; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.walletbar { display: flex; align-items: center; gap: 14px; padding: 0 24px 10px; font-size: 13px; }
+.walletbar .addr { color: var(--green); font-weight: 600; cursor: pointer; }
+.walletbar .bal { color: var(--text); }
+.walletbar .muted { color: var(--muted); font-size: 12px; }
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 50; }
+.modalbox { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 22px; max-width: 380px; display: grid; gap: 12px; }
+.modalbox h3 { font-size: 16px; }
+.modalbox .wlist { display: grid; gap: 8px; }
+.modalbox .wlist a { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; color: var(--text); text-decoration: none; }
+.modalbox .muted { color: var(--muted); font-size: 12px; }
+tr.held td:first-child { box-shadow: inset 3px 0 0 var(--green); }
+.sigchip.held { background: rgba(46,204,143,.14); color: var(--green); }
 .btn.ghost { background: transparent; }
 .attribution { padding: 0 24px 14px; color: var(--muted); font-size: 11px; }
 main { padding: 0 24px; display: grid; gap: 16px; max-width: 1200px; }

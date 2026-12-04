@@ -169,7 +169,8 @@ function renderTable() {
     const sigs = p.signals.map((s) => `<span class="sigchip ${s.key}">${s.key}</span>`).join(" ");
     const b = p.transactions?.h1?.buys ?? 0, s = p.transactions?.h1?.sells ?? 0;
     const tot = b + s || 1;
-    return `<tr class="prow" data-pool="${p.id}">
+    const held = walletMints && p.base.address && walletMints.has(p.base.address);
+    return `<tr class="prow ${held ? "held" : ""}" data-pool="${p.id}">
       <td><div class="pname">${img}<div><div class="sym">${esc(p.base.symbol || p.name)}</div><div class="pair">${esc(p.name)}${p.base.fdv ? " · FDV " + fmtUsd(p.base.fdv) : ""}</div></div></div></td>
       <td class="r">${p.price_usd ? "$" + p.price_usd.toFixed(p.price_usd < 1 ? 6 : 2) : "—"}</td>
       <td class="r ${cls(p.price_change.m5)}">${fmtPct(p.price_change.m5)}</td>
@@ -179,7 +180,7 @@ function renderTable() {
       <td class="r">${fmtUsd(p.reserve_usd)}</td>
       <td class="r ${cls(p.liq_delta_shown)}">${p.liq_delta_shown == null ? "—" : (p.liq_delta_shown >= 0 ? "+" : "") + fmtUsd(p.liq_delta_shown)}</td>
       <td class="r"><span class="bsbar"><i style="width:${(b / tot * 100).toFixed(0)}%"></i></span> ${(b / tot * 100).toFixed(0)}%</td>
-      <td>${sigs || '<span class="flat">—</span>'}</td>
+      <td>${(held ? '<span class="sigchip held">held</span> ' : '') + (sigs || '<span class="flat">—</span>')}</td>
     </tr>`;
   });
   $("#poolRows").innerHTML = rows.join("");
@@ -278,6 +279,98 @@ function drawPriceChart(ohlcv) {
   ctx.fillStyle = "#8b94a7"; ctx.font = "11px system-ui";
   ctx.fillText("$" + min.toFixed(min < 1 ? 6 : 2) + " — $" + max.toFixed(max < 1 ? 6 : 2), 8, 14);
 }
+
+// ---------- Wallet connect (Solana) ----------
+const RPC = "https://api.mainnet-beta.solana.com";
+let walletProvider = null;
+let walletPubkey = null;
+let walletMints = null; // Set of token mints held
+
+function detectProvider() {
+  return window.phantom?.solana || window.backpack || window.solflare || window.solana || null;
+}
+
+async function rpc(method, params) {
+  const r = await fetch(RPC, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+  });
+  if (!r.ok) throw new Error("rpc " + r.status);
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.message);
+  return j.result;
+}
+
+function shortAddr(a) { return a.slice(0, 4) + "…" + a.slice(-4); }
+
+async function loadWalletOnchain() {
+  if (!walletPubkey) return;
+  $("#walletBar").classList.remove("hidden");
+  $("#walletAddr").textContent = shortAddr(walletPubkey);
+  $("#walletAddr").title = "Click to disconnect · " + walletPubkey;
+  $("#walletBal").textContent = "…";
+  try {
+    const bal = await rpc("getBalance", [walletPubkey]);
+    $("#walletBal").textContent = (bal.value / 1e9).toFixed(3) + " SOL";
+  } catch { $("#walletBal").textContent = "SOL —"; }
+  // SPL holdings → match against watched pools
+  try {
+    const res = await rpc("getTokenAccountsByOwner", [walletPubkey, { programId: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" }, { encoding: "jsonParsed" }]);
+    const mints = res.value.map((a) => a.account.data.parsed.info.mint)
+      .filter((m) => m !== "So11111111111111111111111111111111111111112").slice(0, 10);
+    walletMints = new Set(mints);
+    $("#holdingsNote").textContent = mints.length
+      ? `tracking ${mints.length} held token${mints.length > 1 ? "s" : ""} against the watchlist`
+      : "no SPL tokens held — watchlist unfiltered";
+  } catch {
+    walletMints = null;
+    $("#holdingsNote").textContent = "";
+  }
+  if (pools.length) renderTable();
+}
+
+async function connectWallet() {
+  const p = detectProvider();
+  if (!p) { $("#walletModal").classList.remove("hidden"); return; }
+  try {
+    const res = await p.connect();
+    walletProvider = p;
+    walletPubkey = res.publicKey?.toString?.() || String(res.publicKey);
+    localStorage.setItem("lr_wallet", walletPubkey);
+    $("#walletBtn").textContent = "Wallet ✓";
+    await loadWalletOnchain();
+  } catch (e) {
+    if (String(e).includes("4100")) { /* user rejected */ return; }
+    $("#modalMsg").textContent = "Connection failed: " + e.message;
+    $("#walletModal").classList.remove("hidden");
+  }
+}
+
+function disconnectWallet() {
+  try { walletProvider?.disconnect?.(); } catch {}
+  walletProvider = null; walletPubkey = null; walletMints = null;
+  localStorage.removeItem("lr_wallet");
+  $("#walletBtn").textContent = "Connect Wallet";
+  $("#walletBar").classList.add("hidden");
+  if (pools.length) renderTable();
+}
+
+$("#walletBtn").addEventListener("click", connectWallet);
+$("#walletAddr").addEventListener("click", disconnectWallet);
+$("#modalClose").addEventListener("click", () => $("#walletModal").classList.add("hidden"));
+$("#walletModal").addEventListener("click", (e) => { if (e.target.id === "walletModal") $("#walletModal").classList.add("hidden"); });
+(async () => {
+  const saved = localStorage.getItem("lr_wallet");
+  const p = detectProvider();
+  if (saved && p) {
+    try {
+      await p.connect({ onlyIfTrusted: true });
+      walletProvider = p; walletPubkey = saved;
+      $("#walletBtn").textContent = "Wallet ✓";
+      loadWalletOnchain();
+    } catch {}
+  }
+})();
 
 // ---------- Auto refresh ----------
 let scanTimer = null;

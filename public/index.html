@@ -17,10 +17,16 @@
     </div>
   </div>
   <div class="controls">
+    <button id="walletBtn" class="btn">Connect Wallet</button>
     <label class="toggle"><input type="checkbox" id="autoRefresh" checked> Auto-scan <span id="nextScanIn"></span></label>
     <button id="scanBtn" class="btn primary">Scan now</button>
   </div>
 </header>
+<div id="walletBar" class="walletbar hidden">
+  <span id="walletAddr" class="addr"></span>
+  <span id="walletBal" class="bal"></span>
+  <span id="holdingsNote" class="muted"></span>
+</div>
 <div class="attribution">Data by CoinGecko API · Solana onchain pools · <span id="lastScan"></span></div>
 
 <main>
@@ -71,6 +77,19 @@
 </main>
 
 <footer>Built for the Long Tail hackathon (Trading track) · All market data by <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a> · Not financial advice.</footer>
-<script src="app.js?v=4"></script>
+<div id="walletModal" class="modal hidden">
+  <div class="modalbox">
+    <h3>Connect a Solana wallet</h3>
+    <p id="modalMsg">No wallet extension detected in this browser.</p>
+    <div class="wlist">
+      <a href="https://phantom.app/download" target="_blank" rel="noopener">🟣 Phantom</a>
+      <a href="https://backpack.app/download" target="_blank" rel="noopener">🎒 Backpack</a>
+      <a href="https://solflare.com/download" target="_blank" rel="noopener">🔥 Solflare</a>
+    </div>
+    <p class="muted">Mobile: open this site in the Phantom in-app browser.</p>
+    <button class="btn" id="modalClose">Close</button>
+  </div>
+</div>
+<script src="app.js?v=5"></script>
 </body>
 </html>
