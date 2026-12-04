@@ -1,6 +1,6 @@
 // Vercel serverless (edge runtime not needed): mounts backend/app.mjs under /api/*
 import mod from "../backend/app.mjs";
-const fakeEnv = { RIVET_STORAGE: null, postgresUrl: process.env.POSTGRES_URL || null };
+const fakeEnv = { RIVET_STORAGE: null, postgresUrl: process.env.POSTGRES_URL || null, blobToken: process.env.BLOB_READ_WRITE_TOKEN || null };
 export const config = { path: "/api/(.*)" };
 export default async function handler(req, res) {
   const url = new URL(req.url, "http://" + (req.headers.host || "localhost"));

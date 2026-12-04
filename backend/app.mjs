@@ -132,7 +132,39 @@ async function pg(url) {
   return _pg;
 }
 
+const HIST_KEY = "snapshots-history.json";
+const HIST_MAX = 24;
+
+async function blobHistory(token) {
+  try {
+    const { get } = await import("@vercel/blob");
+    const g = await get(HIST_KEY, { token, access: "private" });
+    const r = await fetch(g.blob.downloadUrl, { headers: { authorization: `Bearer ${token}` } });
+    const j = await r.json();
+    return Array.isArray(j) ? j : [];
+  } catch {
+    return []; // first scan — no history yet
+  }
+}
+
+async function blobSaveHistory(token, hist) {
+  const { put } = await import("@vercel/blob");
+  await put(HIST_KEY, JSON.stringify(hist.slice(-HIST_MAX)), {
+    token, access: "private", contentType: "application/json", allowOverwrite: true, addRandomSuffix: false,
+  });
+}
+
 async function handleSnapshotPost(request, env) {
+  if (env && env.blobToken) {
+    let body;
+    try { body = await request.json(); } catch { return err("bad json", 400); }
+    const pools = Array.isArray(body.pools) ? body.pools.slice(0, 100) : null;
+    if (!pools) return err("pools required", 400);
+    const hist = await blobHistory(env.blobToken);
+    hist.push({ id: Date.now(), ts: Date.now(), pools });
+    await blobSaveHistory(env.blobToken, hist);
+    return json({ ok: true, snapshot_id: Date.now(), history_len: hist.length });
+  }
   if (env && env.postgresUrl) {
     let body;
     try { body = await request.json(); } catch { return err("bad json", 400); }
@@ -172,6 +204,12 @@ async function handleSnapshotPost(request, env) {
 }
 
 async function handleSnapshotGet(request, env) {
+  if (env && env.blobToken) {
+    const url = new URL(request.url);
+    const limit = Math.min(Math.max(parseInt(url.searchParams.get("limit") || "10"), 1), HIST_MAX);
+    const hist = await blobHistory(env.blobToken);
+    return json({ snapshots: hist.slice(-limit).reverse() });
+  }
   if (env && env.postgresUrl) {
     const url = new URL(request.url);
     const limit = Math.min(Math.max(parseInt(url.searchParams.get("limit") || "10"), 1), 24);

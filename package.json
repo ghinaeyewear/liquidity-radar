@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Liquidity Radar — find liquidity before the market moves. Solana pool scanner on CoinGecko API.",
   "dependencies": {
-    "pg": "^8.13.1"
+    "pg": "^8.13.1",
+    "@vercel/blob": "^2.9.0"
   }
 }
