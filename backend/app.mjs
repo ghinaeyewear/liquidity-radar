@@ -88,9 +88,8 @@ async function handleTrades(url) {
     return {
       t: new Date(a.block_timestamp).getTime(),
       side: a.kind === "buy" ? "buy" : "sell",
-      vol_usd: num(a.trade_volume_usd),
-      price: num(a.price_usd),
-      volume_from: num(a.volume_in_usd) == null ? null : num(a.volume_from_token),
+      vol_usd: num(a.volume_in_usd ?? a.trade_volume_usd),
+      price: num(a.price_to_in_usd ?? a.price_usd),
       from: a.from_token_address ? String(a.from_token_address).replace(/^solana_/, "") : "",
     };
   });

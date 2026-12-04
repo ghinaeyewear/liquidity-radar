@@ -1,0 +1,5 @@
+file '/tmp/clip_00_intro.mp4'
+file '/tmp/clip_01_dashboard.mp4'
+file '/tmp/clip_02_alerts.mp4'
+file '/tmp/clip_03_drilldown.mp4'
+file '/tmp/clip_04_watch.mp4'

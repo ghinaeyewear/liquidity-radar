@@ -15,6 +15,11 @@ Liquidity Radar scans the top Solana DEX pools and surfaces signals **before** m
 Plus a drill-down per pool: price/volume charts (48h hourly OHLCV), recent trades, B/S ratio,
 TVL, FDV and volume-σ. Alerts can trigger browser notifications; auto-scan refreshes every 60s.
 
+## Demo
+
+Video demo (30s): https://youtube.com/shorts/FkN0In8W7Yk
+Live app: https://liquidity-radar-khaki.vercel.app
+
 ## Stack
 
 - **Frontend:** vanilla JS + canvas charts (no build step), dark trading-desk UI
