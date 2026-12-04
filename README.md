@@ -15,9 +15,14 @@ Liquidity Radar scans the top Solana DEX pools and surfaces signals **before** m
 Plus a drill-down per pool: price/volume charts (48h hourly OHLCV), recent trades, B/S ratio,
 TVL, FDV and volume-σ. Alerts can trigger browser notifications; auto-scan refreshes every 60s.
 
+**Solana wallet connect:** Phantom / Backpack / Solflare (install-modal fallback, auto-reconnect).
+Once connected, the wallet's SPL holdings are matched against the live watchlist — pools whose
+base token you hold are highlighted with a green edge and a `held` chip, next to your SOL balance
+(read-only, via public Solana RPC).
+
 ## Demo
 
-Video demo (30s): https://youtube.com/shorts/FkN0In8W7Yk
+Video demo (42s): https://youtube.com/shorts/RLQANkx7Lww
 Live app: https://liquidity-radar-khaki.vercel.app
 
 ## Stack

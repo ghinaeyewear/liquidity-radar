@@ -281,24 +281,29 @@ function drawPriceChart(ohlcv) {
 }
 
 // ---------- Wallet connect (Solana) ----------
-const RPC = "https://api.mainnet-beta.solana.com";
+const RPC_ENDPOINTS = ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com"];
 let walletProvider = null;
 let walletPubkey = null;
 let walletMints = null; // Set of token mints held
+async function rpc(method, params) {
+  let lastErr;
+  for (const url of RPC_ENDPOINTS) {
+    try {
+      const r = await fetch(url, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+      });
+      if (!r.ok) throw new Error("rpc " + r.status);
+      const j = await r.json();
+      if (j.error) throw new Error(j.error.message);
+      return j.result;
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr;
+}
 
 function detectProvider() {
   return window.phantom?.solana || window.backpack || window.solflare || window.solana || null;
-}
-
-async function rpc(method, params) {
-  const r = await fetch(RPC, {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-  });
-  if (!r.ok) throw new Error("rpc " + r.status);
-  const j = await r.json();
-  if (j.error) throw new Error(j.error.message);
-  return j.result;
 }
 
 function shortAddr(a) { return a.slice(0, 4) + "…" + a.slice(-4); }
